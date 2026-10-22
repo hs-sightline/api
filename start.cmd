@@ -1,0 +1,8 @@
+@echo off
+cd /d "%~dp0"
+if not exist ".venv\Scripts\python.exe" (
+  echo Create the Python 3.12 virtual environment and install requirements first.
+  pause
+  exit /b 1
+)
+".venv\Scripts\python.exe" launch.py
