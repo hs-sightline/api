@@ -1,1 +1,0 @@
-"""Sightline public API gateway."""

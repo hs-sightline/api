@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: sightline-api
+  web:
+    resources:
+      # 웹 화면 정적 파일은 WebConfig에서 /static/** 로만 연다.
+      add-mappings: false
+
+server:
+  # 모바일 앱 기본 주소(http://10.0.2.2:8765)와 같은 포트를 쓴다.
+  port: ${PORT:8765}
+
+sightline:
+  ai:
+    # FastAPI AI 서비스(hs-sightline/ai) 주소
+    url: ${AI_SERVICE_URL:http://127.0.0.1:8770}
+    connect-timeout: 5s
+    read-timeout: 180s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
