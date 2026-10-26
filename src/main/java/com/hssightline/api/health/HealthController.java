@@ -1,0 +1,55 @@
+package com.hssightline.api.health;
+
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import com.hssightline.api.ai.AiServiceProperties;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/** API 서비스 자체 상태와 AI 서비스 연결 여부. 앱의 /api/health는 AI 서비스로 전달된다. */
+@RestController
+public class HealthController {
+
+	private final HttpClient client;
+
+	private final AiServiceProperties properties;
+
+	public HealthController(HttpClient aiHttpClient, AiServiceProperties properties) {
+		this.client = aiHttpClient;
+		this.properties = properties;
+	}
+
+	@GetMapping("/health")
+	public Map<String, Object> health() {
+		boolean aiReachable = aiReachable();
+		Map<String, Object> body = new LinkedHashMap<>();
+		body.put("ok", aiReachable);
+		body.put("service", "api");
+		body.put("ai_service", properties.url().toString());
+		body.put("ai_reachable", aiReachable);
+		return body;
+	}
+
+	private boolean aiReachable() {
+		HttpRequest request = HttpRequest.newBuilder(properties.resolve("/api/health"))
+			.timeout(properties.connectTimeout())
+			.GET()
+			.build();
+		try {
+			return client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode() == 200;
+		}
+		catch (InterruptedException ex) {
+			Thread.currentThread().interrupt();
+			return false;
+		}
+		catch (Exception ex) {
+			return false;
+		}
+	}
+
+}
