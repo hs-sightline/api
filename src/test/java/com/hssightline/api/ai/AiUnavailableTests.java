@@ -31,4 +31,14 @@ class AiUnavailableTests {
 		assertThat(res.body()).contains(AiProxyController.UNAVAILABLE_DETAIL);
 	}
 
+	@Test
+	void mobileApiReturnsServerUnavailableCode() throws Exception {
+		HttpClient http = HttpClient.newHttpClient();
+		HttpResponse<String> res = http.send(
+				HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/mobile/state")).GET().build(),
+				HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+		assertThat(res.statusCode()).isEqualTo(503);
+		assertThat(res.body()).contains("\"code\":\"SERVER_UNAVAILABLE\"", "\"data\":null");
+	}
+
 }

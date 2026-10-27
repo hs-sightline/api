@@ -11,9 +11,10 @@
 | `ai` | FastAPI | 영상 분석, 음성 인식, sLLM 기능 호출, LLM 학습 |
 | `mobile` | React Native | Android 앱 |
 
-지금은 기존 앱과 호환되도록 `/api/**` 요청을 AI 서비스로 그대로 전달합니다
-(`AiProxyController`). 이 서비스에서 같은 경로의 컨트롤러를 만들면 그 API가 먼저 처리되므로,
-사건 기록·인증 API를 하나씩 옮겨 오면 됩니다.
+API 명세서의 모바일 계약(`/api/mobile/**`)은 이 서비스가 직접 처리합니다. 공통 응답 형식과 커스텀
+결과 코드를 적용하고, 내부적으로는 AI 서비스의 기존 API를 호출하는 어댑터입니다. 그 밖의 `/api/**` 요청은
+지금처럼 AI 서비스로 그대로 전달합니다(`AiProxyController`). 같은 경로의 컨트롤러가 있으면 그쪽이 먼저
+선택되므로, 남은 API도 하나씩 이 서비스로 옮겨 오면 됩니다.
 
 ## 실행
 
@@ -30,13 +31,85 @@ JDK 21 이상이 필요합니다. JDK 21이 없으면 Gradle이 첫 빌드 때 �
 - Actuator: http://127.0.0.1:8765/actuator/health
 
 AI 서비스 주소나 포트를 바꾸려면 환경 변수 `AI_SERVICE_URL`, `PORT`를 씁니다(`.env.example` 참고).
+숫자 ID 매핑과 조치 version은 `SIGHTLINE_DATA_DIR`(기본 `data/`)의 `mobile-api.properties`에 저장합니다.
+카메라 등록을 특정 호스트로 제한하려면 `ALLOWED_CAMERA_HOSTS`에 `host` 또는 `host:port`를 쉼표로 적습니다.
+
+## 모바일 API (API 명세서)
+
+모든 JSON 응답은 `{"code", "message", "data", "details"}` 형식입니다. 앱은 메시지가 아니라 `code`로
+분기합니다. JPEG와 204 응답은 본문 대신 `X-Result-Code` 헤더에 코드를 담습니다. 식별자는 모두 숫자
+문자열이고 시각은 UTC ISO 8601입니다.
+
+| Method | URL | 성공 코드 | 내부 처리 |
+|---|---|---|---|
+| GET | `/api/mobile/state?session_id=` | `STATE_FETCHED` | AI `/api/mobile/state`, `/api/analyses`, `/api/mobile/cameras` 조합 |
+| GET | `/api/mobile/cameras` | `CAMERAS_FETCHED` | AI 카메라 목록. RTSP 주소는 응답에 넣지 않음 |
+| POST | `/api/mobile/cameras` | `CAMERA_CREATED` | 이름 50자·장소 80자·주소 2048자, `rtsp://`·`rtsps://`만 허용 |
+| DELETE | `/api/mobile/cameras/{camera_id}` | `CAMERA_DELETED`(204) | 시연 카메라 403, 관제 중 409 |
+| POST | `/api/mobile/monitoring-sessions` | `SESSION_STARTED` | 관심 구역(0~100%)을 비율로 바꿔 AI 관제 시작 |
+| PATCH | `/api/mobile/monitoring-sessions/{session_id}` | `SESSION_PAUSED`·`RESUMED`·`STOPPED` | `command`=`PAUSE`·`RESUME`·`STOP` |
+| GET | `/api/mobile/monitoring-sessions/{session_id}/frame` | `FRAME_FETCHED`·`FRAME_PENDING`(204) | 감지 박스를 그린 최신 JPEG, `X-Frame-Number`·`X-Captured-At` 헤더 |
+| GET | `/api/mobile/detections` | `DETECTIONS_FETCHED` | `query`·`status`·`session_id`·`limit`·`cursor`, `total`과 전체 상태별 `counts` |
+| GET | `/api/mobile/detections/{event_id}` | `DETECTION_FETCHED` | AI 설명·조치(`exists`·`version`)·장면(상대 초·이미지 URL) |
+| PUT | `/api/mobile/detections/{event_id}/action` | `ACTION_SAVED` | `status`·`memo`(2000자)·`expected_version`, 불일치 시 409 |
+| GET | `/api/mobile/detections/{event_id}/scenes/{scene_id}/image` | `SCENE_IMAGE_FETCHED` | 근거 장면 JPEG |
+| POST | `/api/mobile/assistant/conversations` | `CONVERSATION_CREATED` | 메모리에 대화 생성 |
+| POST | `/api/mobile/assistant/conversations/{id}/turns` | `ASSISTANT_TURN_CREATED`·`FETCHED` | AI `/api/assistant/query`(sLLM 또는 규칙). 같은 `turn_id`·본문은 기존 결과 |
+| GET | `/api/mobile/assistant/conversations/{id}/turns/{turn_id}` | `ASSISTANT_TURN_FETCHED` | 응답 지연 시 결과 확인. 60초 넘으면 `FAILED` |
+| POST | `/api/mobile/speech/transcriptions` | `SPEECH_TRANSCRIBED` | multipart `file`. WAV PCM 16bit·16kHz·mono, 20초·1MiB 검사 후 AI Whisper |
+
+오류 코드는 명세서 표 그대로입니다(`src/main/java/com/hssightline/api/common/ResultCode.java`).
+관제 실패(RTSP 최초 연결 실패, 장면 수신 실패)는 상태 조회의 `monitoring.last_error_code`로 전달합니다.
+
+### 상태 응답 예시
+
+```json
+{
+  "code": "STATE_FETCHED",
+  "message": "서버와 관제 상태를 조회했어요.",
+  "data": {
+    "connection": "CONNECTED",
+    "server_instance_id": "…",
+    "detection_revision": 12,
+    "counts": { "unreviewed": 3, "in_progress": 1, "cameras": 4 },
+    "monitoring": {
+      "status": "RUNNING",
+      "session_id": "7", "camera_id": "1001",
+      "started_at": "2026-10-27T03:00:00Z",
+      "frame_number": 128, "frame_captured_at": "2026-10-27T03:00:51Z",
+      "end_reason": null, "last_error_code": null, "last_error_message": null,
+      "metrics": { "people_in_zone": 1, "inference_ms": 62, "session_detection_count": 0 }
+    }
+  }
+}
+```
+
+`monitoring.status`는 `IDLE`·`PREPARING`·`RUNNING`·`PAUSED`·`STOPPED`·`ENDED`(시연 영상 끝)·`FAILED`입니다.
+분석 전·일시정지·종료 상태의 지표는 `null`이며 앱은 "—"로 표시합니다. `detection_revision`이나
+`server_instance_id`가 바뀌면 앱이 감지 목록을 다시 읽습니다.
+
+### 앱 전환 시 주의
+
+`GET·POST /api/mobile/cameras`, `DELETE /api/mobile/cameras/{id}`, `GET /api/mobile/state`는 기존 앱과
+경로가 같고 응답 형식이 바뀝니다. 모바일 앱의 `src/api.ts`를 명세서 형식(`data` 안의 값, 숫자 ID)으로 함께
+바꿔야 합니다. 기존의 `/api/mobile/cameras/{id}/start`, `/api/mobile/{pause|resume|stop}`,
+`/api/mobile/frame.jpg`, `/api/analyses`, `/api/assistant/query`, `/api/speech/transcribe`는 그대로
+AI 서비스로 전달되므로 앱을 한 번에 바꾸지 않아도 됩니다.
+
+### 아직 이 서비스로 옮기지 않은 것
+
+- 감지 기록·조치 원본은 AI 서비스의 SQLite에 있습니다. 이 서비스는 숫자 ID 매핑과 조치 version만 저장합니다.
+- 도우미 대화는 메모리에만 있어 서버를 다시 시작하면 사라집니다(앱은 새 대화를 만들면 됩니다).
+- 인증·권한, HTTPS는 아직 없습니다. 실운영 전에 추가해야 합니다.
 
 ## 구조
 
 ```
 src/main/java/com/hssightline/api
 ├── SightlineApiApplication.java
-├── ai/       AI 서비스 연결 설정과 /api/** 전달
+├── ai/       AI 서비스 연결 설정, /api/** 전달, AI 호출 클라이언트
+├── common/   공통 응답 형식·결과 코드·오류 처리
+├── mobile/   API 명세서의 /api/mobile/** (상태·카메라·관제·감지·조치·도우미·음성)
 ├── health/   GET /health
 └── web/      웹 프로토타입(/, /static/**)과 보안 헤더
 src/main/resources
@@ -51,3 +124,5 @@ src/main/resources
 ```
 
 가짜 AI 서버를 띄워 요청 전달, 상태 확인, 웹 화면, AI 서비스가 꺼졌을 때의 503 응답을 확인합니다.
+`MobileApiTests`는 명세서의 엔드포인트마다 성공 코드와 주요 오류 코드(입력 오류, 관심 구역 오류, 세션 상태,
+조치 version 충돌, 커서, 음성 규격 등)를 확인합니다.

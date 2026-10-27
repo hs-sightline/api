@@ -5,6 +5,11 @@ spring:
     resources:
       # 웹 화면 정적 파일은 WebConfig에서 /static/** 로만 연다.
       add-mappings: false
+  servlet:
+    multipart:
+      # 음성 업로드 규격은 1MiB다. 넘는 파일도 컨트롤러까지 받아 AUDIO_TOO_LARGE로 답하도록 여유를 둔다.
+      max-file-size: 8MB
+      max-request-size: 8MB
 
 server:
   # 모바일 앱 기본 주소(http://10.0.2.2:8765)와 같은 포트를 쓴다.
@@ -16,6 +21,14 @@ sightline:
     url: ${AI_SERVICE_URL:http://127.0.0.1:8770}
     connect-timeout: 5s
     read-timeout: 180s
+  mobile:
+    # 숫자 ID 매핑과 조치 version을 저장하는 폴더(.gitignore의 data/)
+    data-dir: ${SIGHTLINE_DATA_DIR:data}
+    # 등록을 허용할 카메라 호스트 또는 host:port. 비워 두면 모두 허용
+    allowed-camera-hosts: ${ALLOWED_CAMERA_HOSTS:}
+    assistant-wait: 25s
+    assistant-timeout: 60s
+    cache-ttl: 400ms
 
 management:
   endpoints:
