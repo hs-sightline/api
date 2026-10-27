@@ -48,7 +48,7 @@ AI 서비스 주소나 포트를 바꾸려면 환경 변수 `AI_SERVICE_URL`, `P
 | DELETE | `/api/mobile/cameras/{camera_id}` | `CAMERA_DELETED`(204) | 시연 카메라 403, 관제 중 409 |
 | POST | `/api/mobile/monitoring-sessions` | `SESSION_STARTED` | 관심 구역(0~100%)을 비율로 바꿔 AI 관제 시작 |
 | PATCH | `/api/mobile/monitoring-sessions/{session_id}` | `SESSION_PAUSED`·`RESUMED`·`STOPPED` | `command`=`PAUSE`·`RESUME`·`STOP` |
-| GET | `/api/mobile/monitoring-sessions/{session_id}/frame` | `FRAME_FETCHED`·`FRAME_PENDING`(204) | 최신 JPEG, `X-Frame-Number`·`X-Captured-At` 헤더 |
+| GET | `/api/mobile/monitoring-sessions/{session_id}/frame` | `FRAME_FETCHED`·`FRAME_PENDING`(204) | 감지 박스를 그린 최신 JPEG, `X-Frame-Number`·`X-Captured-At` 헤더 |
 | GET | `/api/mobile/detections` | `DETECTIONS_FETCHED` | `query`·`status`·`session_id`·`limit`·`cursor`, `total`과 전체 상태별 `counts` |
 | GET | `/api/mobile/detections/{event_id}` | `DETECTION_FETCHED` | AI 설명·조치(`exists`·`version`)·장면(상대 초·이미지 URL) |
 | PUT | `/api/mobile/detections/{event_id}/action` | `ACTION_SAVED` | `status`·`memo`(2000자)·`expected_version`, 불일치 시 409 |

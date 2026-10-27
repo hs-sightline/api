@@ -590,7 +590,14 @@ public class MonitoringService {
 		if (!image.ok() || image.body().length == 0) {
 			throw new ApiException(ResultCode.FRAME_UNAVAILABLE);
 		}
-		return new Frame(image.body(), Json.longValue(raw, "frame_seq"), Json.str(Json.map(raw, "result"), "captured_at"));
+		Map<String, Object> result = Json.map(raw, "result");
+		long frameNumber = Json.longValue(raw, "frame_seq");
+		byte[] jpeg = image.body();
+		// 분석 중이고 분석 결과가 이 장면과 거의 같은 시점(2프레임 이내)일 때만 박스를 그린다.
+		if (!Json.bool(raw, "paused") && !result.isEmpty() && Math.abs(Json.longValue(result, "seq") - frameNumber) <= 2) {
+			jpeg = FrameAnnotator.draw(jpeg, Json.list(result, "detections"));
+		}
+		return new Frame(jpeg, frameNumber, Json.str(result, "captured_at"));
 	}
 
 	/** 도우미 질문에 넘길 현재 AI 관제 세션 ID(hex). 분석 중이 아니면 null. */
