@@ -7,3 +7,6 @@
 *.woff2 binary
 /gradlew text eol=lf
 *.jar binary
+
+# GitHub 언어 통계에서 웹 프로토타입 정적 파일을 제외한다.
+src/main/resources/web/** linguist-vendored
