@@ -35,3 +35,12 @@ management:
     web:
       exposure:
         include: health,info
+
+springdoc:
+  packages-to-scan: com.hssightline.api.mobile,com.hssightline.api.health
+  override-with-generic-response: false
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: method
+    disable-swagger-default-url: true

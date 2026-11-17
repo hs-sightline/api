@@ -34,6 +34,46 @@ AI 서비스 주소나 포트를 바꾸려면 환경 변수 `AI_SERVICE_URL`, `P
 숫자 ID 매핑과 조치 version은 `SIGHTLINE_DATA_DIR`(기본 `data/`)의 `mobile-api.properties`에 저장합니다.
 카메라 등록을 특정 호스트로 제한하려면 `ALLOWED_CAMERA_HOSTS`에 `host` 또는 `host:port`를 쉼표로 적습니다.
 
+## Swagger UI (로컬 시연)
+
+Spring Boot 4.1에 맞는 springdoc-openapi 3.2.0을 사용합니다.
+
+```bash
+./gradlew bootRun
+```
+
+- Swagger UI: http://127.0.0.1:8765/swagger-ui.html
+- OpenAPI JSON: http://127.0.0.1:8765/v3/api-docs
+- OpenAPI YAML: http://127.0.0.1:8765/v3/api-docs.yaml
+
+문서 자체는 AI 서비스 없이 열 수 있습니다. 실제 카메라·관제·감지·음성 요청을 실행하려면
+AI 서비스를 먼저 켜세요. DB를 새로 설치할 필요는 없습니다. 기존 AI SQLite와 Spring의
+`data/mobile-api.properties`를 그대로 사용합니다.
+
+문서 범위는 Spring이 직접 처리하는 `/api/mobile/**`와 `/health`입니다. 웹 화면과
+범용 `/api/**` 전달 컨트롤러는 제외합니다. 요청 필수값·예시, 중첩 응답 모델,
+JPEG·204 헤더와 WAV 파일 업로드 규격을 확인할 수 있습니다.
+결과 코드 전체 목록은 [결과 코드 문서](docs/result-codes.md)에 별도로 정리했습니다.
+
+시연 순서:
+
+1. `GET /health`에서 `ai_reachable` 확인 → `GET /api/mobile/cameras`에서 카메라 ID 확인.
+2. `POST /api/mobile/monitoring-sessions`에 해당 ID와 감지 설정 전달.
+3. 상태·프레임 조회 후 감지 목록 → 상세 → 근거 이미지 확인.
+4. 조치 저장 시 최초 `expected_version`은 `null`, 수정 시 상세의 `action.version` 사용.
+5. 도우미 대화 생성 → 질문 제출. `PROCESSING`이면 같은 `turn_id`로 결과 조회.
+
+Swagger의 `Try it out`은 실제 관제와 저장 데이터를 변경할 수 있습니다. 예시 ID 대신
+직접 조회한 ID를 넣으세요. 감지 설정은 기기에 저장했다가 관제 시작 시 전달하는 현재 방식입니다.
+
+모바일 음성 인식 경로는 WAV PCM 16bit·16kHz·mono, 20초·1MiB 전용입니다. 현재 앱의
+M4A 녹음은 기존 `POST /api/speech/transcribe`, 음성 출력은 `POST /api/speech/synthesize`로
+전달됩니다. 이번 작업은 문서화이며 음성 형식 지원이나 기존 저장·동시성 동작을 변경하지 않습니다.
+
+문서 모델은 `docs/MobileApiSchemas.java`에 있습니다. 런타임이 Map 기반이므로 API 필드를
+바꿀 때는 문서 모델도 함께 갱신하세요. `OpenApiTests`가 AI 서비스 없이 Swagger 리소스,
+문서 범위, 주요 요청·응답 모델과 바이너리 응답을 검증합니다.
+
 ## 모바일 API (API 명세서)
 
 모든 JSON 응답은 `{"code", "message", "data", "details"}` 형식입니다. 앱은 메시지가 아니라 `code`로
