@@ -28,6 +28,6 @@ PDF에 기록된 보드 시험 결과는 문서 작성 당시의 결과이며 �
 - [AI 서비스](https://github.com/hs-sightline/ai)
 - [Android 앱](https://github.com/hs-sightline/mobile)
 - 제출 브랜치: 세 저장소 모두 `main`
-- 제출 태그: 세 저장소 모두 `final-submission-2026`
+- 제출 태그: 세 저장소 모두 `final-submission-2026-v2`
 
 대용량 기본 모델, 실행 중 생성되는 데이터, 장치 인증정보와 팀 대외비 자료는 이 문서 묶음에 포함하지 않습니다.
