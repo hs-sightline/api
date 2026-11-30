@@ -6,10 +6,10 @@
 
 | 이름 | 담당 |
 |---|---|
+| 조윤지 | 팀장, 백엔드 |
 | 진성원 | 프론트엔드 |
 | 허현 | 프론트엔드 |
 | 홍주영 | 백엔드 |
-| 조윤지 | 팀장, 프로젝트 관리, 백엔드 |
 | 유상완 | 백엔드 |
 
 ## 프로젝트 소개
@@ -30,7 +30,7 @@ AI 결과는 관리자가 확인할 후보 정보로 제공합니다.
 
 - [개발문서 6종 목록](https://github.com/hs-sightline/api/tree/main/docs/final)
 - 제출 브랜치: `main`
-- 제출 태그: `final-submission-2026-v2`
+- 제출 태그: `final-submission-2026-v3`
 - 문서의 시험 환경과 현재 소스 구성 차이는 [문서 기준 안내](https://github.com/hs-sightline/api/tree/main/docs/final#문서와-소스의-기준)를 확인하세요.
 
 모바일 앱과 웹 화면이 접속하는 공개 백엔드 API입니다. **Spring Boot 4.1 · Java 21 · Gradle**로 만들었습니다.
