@@ -1,5 +1,38 @@
 # Sightline API
 
+## 팀 소개
+
+한성대학교 산학협력프로젝트 **7분반 7팀 멋쟁이토마토**입니다.
+
+| 이름 | 담당 |
+|---|---|
+| 진성원 | 팀장, 프로젝트 관리, 프론트엔드 |
+| 허현 | 프론트엔드 |
+| 홍주영 | 백엔드 |
+| 조윤지 | 백엔드 |
+| 유상완 | 백엔드 |
+
+## 프로젝트 소개
+
+**Sightline**은 시설 관리자가 영상에서 생성된 낙상·장기 체류 등의 감지 후보와
+근거 장면을 확인하고, 조치 상태와 메모를 기록하는 관제 프로젝트입니다.
+모바일 앱, 공개 API와 웹 화면, 영상·음성 AI 서비스를 나누어 관리합니다.
+현장 음성 구조 요청의 보드 시연과 학습 자료는 개발문서에 정리했습니다.
+AI 결과는 관리자가 확인할 후보 정보로 제공합니다.
+
+| 저장소 | 역할 |
+|---|---|
+| [api](https://github.com/hs-sightline/api) | Spring Boot 공개 API, 웹 화면, 개발문서 6종 |
+| [ai](https://github.com/hs-sightline/ai) | FastAPI 영상·자세·음성 분석, 기능 호출 학습 자료 |
+| [mobile](https://github.com/hs-sightline/mobile) | React Native·Expo Android 관제 앱 |
+
+## 최종 제출 문서와 버전
+
+- [개발문서 6종 목록](https://github.com/hs-sightline/api/tree/main/docs/final)
+- 제출 브랜치: `main`
+- 제출 태그: `final-submission-2026`
+- 문서의 시험 환경과 현재 소스 구성 차이는 [문서 기준 안내](https://github.com/hs-sightline/api/tree/main/docs/final#문서와-소스의-기준)를 확인하세요.
+
 모바일 앱과 웹 화면이 접속하는 공개 백엔드 API입니다. **Spring Boot 4.1 · Java 21 · Gradle**로 만들었습니다.
 기본 포트는 `8765`이고, 분석·음성·LLM 요청은 FastAPI AI 서비스([`hs-sightline/ai`](https://github.com/hs-sightline/ai))로 전달합니다.
 

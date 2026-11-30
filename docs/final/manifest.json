@@ -1,0 +1,40 @@
+{
+  "documents": [
+    {
+      "title": "요구사항 정의서",
+      "file": "01-requirements.pdf",
+      "original_filename": "[7]7팀(멋쟁이토마토) 요구사항 정의서.pdf",
+      "sha256": "9c7bbcefc6aa213661c475832c16837fcc92e8e06f4355caae08c7bdc06d926e"
+    },
+    {
+      "title": "아키텍처 설계서",
+      "file": "02-architecture.pdf",
+      "original_filename": "[7]7팀(멋쟁이토마토) 아키텍처 설계서.pdf",
+      "sha256": "3341e339aa591af162d01ef48858327d7112a055945165b2ad023772efe0110a"
+    },
+    {
+      "title": "API 및 인터페이스 정의서",
+      "file": "03-api-interfaces.pdf",
+      "original_filename": "[7]7팀(멋쟁이토마토) API 및 인터페이스 정의서.pdf",
+      "sha256": "6f2cd10d87ac723546a8d786b21517321330a1f0e79b05f067083969f8bd97a4"
+    },
+    {
+      "title": "모델 설계 및 최적화 문서",
+      "file": "04-model-optimization.pdf",
+      "original_filename": "[7]7팀(멋쟁이토마토) 모델 설계 및 최적화 문서.pdf",
+      "sha256": "0a299a00723f85836f117b1c04dc082e20ed6813b1e60513514d2b7ab7b25125"
+    },
+    {
+      "title": "테스트계획서 및 결과보고서",
+      "file": "05-test-plan-results.pdf",
+      "original_filename": "[7]7팀(멋쟁이토마토) 테스트계획서 및 결과보고서.pdf",
+      "sha256": "5496be828c8637f640483d462d85b3476b2b183951d2b7a0aa201e9316ac325b"
+    },
+    {
+      "title": "배포및통합가이드",
+      "file": "06-deployment-integration.pdf",
+      "original_filename": "[7]7팀(멋쟁이토마토) 배포및통합가이드.pdf",
+      "sha256": "e21309f66b3f685fef812247f3090ac771d82f0bdfc92aa1f38c540502171845"
+    }
+  ]
+}
